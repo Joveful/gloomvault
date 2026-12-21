@@ -1,0 +1,128 @@
+// Gloomvault entity definitions for TrenchBroom.
+// Everything the engine understands.
+
+@SolidClass = worldspawn : "World"
+[
+    _ambient(integer) : "Ambient light (0-255)" : 6
+]
+
+@SolidClass = func_group : "Group (compiled into the world)" []
+
+@BaseClass = Angle
+[
+    angle(integer) : "Facing (degrees)" : 0
+]
+
+@BaseClass = Targetname [ targetname(target_source) : "Name (for targets)" ]
+@BaseClass = Target
+[
+    target(target_destination) : "Fires this name"
+    killtarget(target_destination) : "Removes this name"
+    message(string) : "Center-screen message when fired"
+    delay(string) : "Seconds before firing" : "0"
+]
+
+@PointClass base(Angle) size(-16 -16 -24, 16 16 32) color(0 255 0) = info_player_start : "Player start" []
+
+@PointClass base(Targetname) size(-8 -8 -8, 8 8 8) color(255 220 40) = light :
+    "Point light. With a name, triggers switch it on and off."
+[
+    light(integer) : "Brightness at the light" : 300
+    wait(string) : "Falloff per unit (larger = shorter reach)" : "1"
+    style(choices) : "Animation (ignored for named lights)" : 0 =
+    [
+        0 : "Steady"
+        1 : "Torch flicker"
+        2 : "Slow pulse"
+        3 : "Candle"
+        4 : "Fast strobe"
+        5 : "Failing fluorescent"
+        6 : "Throb"
+    ]
+    spawnflags(flags) = [ 1 : "Start off" : 0 ]
+]
+
+@PointClass size(-8 -8 -8, 8 8 8) color(120 120 255) = ambient_drone : "Low looping drone (room tone)"
+[
+    volume(string) : "Volume 0-1" : "0.5"
+]
+
+// ---------------------------------------------------------------------------- movers
+
+@BaseClass base(Targetname, Target) = Mover
+[
+    angle(integer) : "Move direction (degrees; -1 up, -2 down)" : 0
+    speed(integer) : "Speed"
+    wait(string) : "Seconds before returning (-1 = never)"
+    lip(integer) : "Units left showing when moved"
+    dmg(integer) : "Damage when blocked" : 2
+]
+
+@SolidClass base(Mover) = func_door :
+    "Sliding door. Opens when approached, or only when fired if it has a name."
+[
+    key(choices) : "Key needed" : "" =
+    [
+        "" : "None"
+        "bronze" : "Bronze key"
+        "iron" : "Iron key"
+    ]
+    spawnflags(flags) = [ 1 : "Start open" : 0 ]
+]
+
+@SolidClass base(Mover) = func_button : "Button: press by walking into it; fires its target" []
+
+@SolidClass = func_wall : "Solid brush entity (not part of the world BSP)" []
+
+// ---------------------------------------------------------------------------- triggers
+// Texture trigger brushes with "skip"; they are invisible in game.
+
+@SolidClass base(Targetname, Target) = trigger_once : "Fires its target once when touched" []
+@SolidClass base(Targetname, Target) = trigger_multiple : "Fires its target every time it is touched"
+[
+    wait(string) : "Seconds between firings" : "0.2"
+]
+@SolidClass base(Target) = trigger_secret : "Secret area: counts toward the tally" []
+@SolidClass = trigger_hurt : "Damages the player inside"
+[
+    dmg(integer) : "Damage per half second" : 10
+]
+@SolidClass base(Target) = trigger_exit : "Ends the level"
+[
+    map(string) : "Next map (empty = restart this one)"
+]
+@SolidClass = trigger_teleport : "Teleports the player to its target"
+[
+    target(target_destination) : "info_teleport_destination name"
+]
+@PointClass base(Targetname, Target) size(-8 -8 -8, 8 8 8) color(200 120 255) = trigger_relay :
+    "Fires its targets when fired (use delay for timed sequences)" []
+@PointClass base(Targetname, Angle) size(-16 -16 -24, 16 16 32) color(200 120 255) =
+    info_teleport_destination : "Where a teleporter sends you (place at floor level)" []
+
+// ---------------------------------------------------------------------------- items
+// Place at floor level; items settle onto the floor below.
+
+@BaseClass base(Target) size(-16 -16 0, 16 16 32) color(80 200 255) = Item []
+
+@PointClass base(Item) = item_health : "Health +25 (up to 100)"
+[
+    spawnflags(flags) = [ 1 : "Vital essence (+100, up to 200)" : 0 ]
+]
+@PointClass base(Item) = item_armor : "Light plating: 100 armor, absorbs 30%" []
+@PointClass base(Item) = item_armor_heavy : "Heavy plating: 150 armor, absorbs 60%" []
+@PointClass base(Item) = item_key_bronze : "Bronze key" []
+@PointClass base(Item) = item_key_iron : "Iron key" []
+@PointClass base(Item) = item_shells : "Shells +20" []
+@PointClass base(Item) = item_rivets : "Rivets +50" []
+@PointClass base(Item) = item_pitch : "Pitch canisters +5" []
+
+@PointClass base(Item) = weapon_rivetgun : "Rivet gun (+40 rivets)" []
+@PointClass base(Item) = weapon_mortar : "Pitch mortar (+5 pitch)" []
+
+// ---------------------------------------------------------------------------- monsters
+// Place like info_player_start: the origin is 24 above the floor.
+
+@BaseClass base(Angle, Targetname, Target) size(-16 -16 -24, 16 16 32) color(220 40 40) = Monster []
+@PointClass base(Monster) = monster_husk : "Husk: fast melee rusher (70 health)" []
+@PointClass base(Monster) = monster_warden : "Warden: slow caster, fires orbs (120 health)" []

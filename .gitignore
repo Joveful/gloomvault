@@ -1,0 +1,5 @@
+build/
+screenshots/
+.DS_Store
+*.lvl
+trenchbroom/Gloomvault/textures/
